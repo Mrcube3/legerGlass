@@ -22,7 +22,10 @@ type State =
 export default function AuditPage() {
   const params = useParams();
   const paramKey = typeof params.key === "string" ? params.key : undefined;
-  const [code, setCode] = useState(paramKey ?? "");
+  // The owner/home pages navigate here with encodeURIComponent(link), so the
+  // route param arrives percent-encoded (e.g. "lg1%3A…"). Decode it before use.
+  const decodedKey = paramKey ? decodeURIComponent(paramKey) : "";
+  const [code, setCode] = useState(decodedKey);
   const [state, setState] = useState<State>({ kind: "idle" });
 
   function process(raw: string) {
@@ -59,9 +62,9 @@ export default function AuditPage() {
   }
 
   useEffect(() => {
-    if (paramKey) process(paramKey);
+    if (decodedKey) process(decodedKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paramKey]);
+  }, [decodedKey]);
 
   return (
     <>
